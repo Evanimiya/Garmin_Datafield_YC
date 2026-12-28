@@ -24,9 +24,9 @@ class RideModel {
     var avgCadence;
 
     // 존 색
-    var hrLatch;
-    var powerLatch;
-    var cadLatch;
+    var hrColor;
+    var powerColor;
+    var cadColor;
     var hrZones;
     var ftp;
     var ftpFromGarmin;
@@ -106,9 +106,9 @@ class RideModel {
     var _restored;
 
     function initialize() {
-        hrLatch = new ZoneLatch(2000);
-        powerLatch = new ZoneLatch(2000);
-        cadLatch = new ZoneLatch(2000);
+        hrColor = -1;
+        powerColor = -1;
+        cadColor = -1;
         course = new Course();
         hr = null;
         speed = null;
@@ -293,9 +293,10 @@ class RideModel {
             accumulate(w, dt);
         }
 
-        hrLatch.update(hrZone(hr), now);
-        powerLatch.update(powerZone(power3), now);
-        cadLatch.update(cadBin(cadence), now);
+        // 색은 화면에 보이는 숫자와 같은 값으로 바로 정한다 (지연 없음)
+        hrColor = hrZone(hr);
+        powerColor = powerZone(power3);
+        cadColor = cadBin(cadence);
 
         updateGrade(info, now);
         updateHeading(info);

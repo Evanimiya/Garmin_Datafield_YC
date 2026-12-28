@@ -154,9 +154,10 @@ class CockpitView extends WatchUi.DataField {
     }
 
     function battery(right, name, pct) {
-        var s = pct == null ? "--" : pct.toNumber().toString() + "%";
+        var p = pct == null ? null : pct.toNumber();
+        var s = p == null ? "--" : p.toString() + "%";
         var color = WHITE;
-        if (pct != null && pct <= 20) { color = pct <= 10 ? RED : ORANGE; }
+        if (p != null && p <= 20) { color = p <= 10 ? RED : ORANGE; }
         text(right, 17, FontBase.STAT, s, color, 2);
         text(right - _dc.getTextWidthInPixels(s, _fonts[FontBase.STAT]) - 4, 17, FontBase.STAT, name, LABEL, 2);
     }
@@ -165,7 +166,7 @@ class CockpitView extends WatchUi.DataField {
 
     function drawTop() {
         text(8, 48, FontBase.LABEL, "심박", LABEL, 0);
-        text(7, 77, FontBase.SIDE, num(_m.hr), zoneColor(_hrColors, _m.hrLatch.zone), 0);
+        text(7, 77, FontBase.SIDE, num(_m.hr), zoneColor(_hrColors, _m.hrColor), 0);
         text(8, 97, FontBase.AVGS, "평균 " + num(_m.avgHr), WHITE, 0);
 
         var sp = kmh(_m.speed);
@@ -201,11 +202,11 @@ class CockpitView extends WatchUi.DataField {
         // 세 자리 파워(가장 넓은 444)도 왼쪽이 잘리지 않는 위치
         var p = _m.power3;
         text(68, 154, p != null && p >= 1000 ? FontBase.SIDES : FontBase.BIG, num(p),
-             zoneColor(_pwColors, _m.powerLatch.zone), 2);
+             zoneColor(_pwColors, _m.powerColor), 2);
         text(73, 136, FontBase.LABEL, "3초 파워", LABEL, 0);
         text(73, 154, FontBase.AVGS, "평균 " + num(_m.avgPower), WHITE, 0);
 
-        text(183, 154, FontBase.BIG, num(_m.cadence), zoneColor(_cdColors, _m.cadLatch.zone), 2);
+        text(183, 154, FontBase.BIG, num(_m.cadence), zoneColor(_cdColors, _m.cadColor), 2);
         text(192, 136, FontBase.LABEL, "케이던스", LABEL, 0);
         text(192, 154, FontBase.AVGS, "평균 " + num(_m.avgCadence), WHITE, 0);
     }
@@ -213,8 +214,8 @@ class CockpitView extends WatchUi.DataField {
     // ---- 누적 막대 ----
 
     function drawBars() {
-        bars(5, _m.powerMs, _pwColors, null, _m.powerLatch.zone);
-        bars(132, _m.cadMs, _cdColors, _cdNames, _m.cadLatch.zone);
+        bars(5, _m.powerMs, _pwColors, null, _m.powerColor);
+        bars(132, _m.cadMs, _cdColors, _cdNames, _m.cadColor);
     }
 
     function bars(x0, ms, colors, names, current) {
