@@ -76,3 +76,4 @@ FTP 와 심박존은 가민 사용자 프로필 값을 씁니다. FTP 가 없으
 ## 글꼴
 
 Barlow, Noto Sans KR (SIL Open Font License 1.1)
+라이선스 전문: `tools/fonts/OFL-Barlow.txt`, `tools/fonts/OFL-NotoSansKR.txt`. `resources/fonts` 의 비트맵 글꼴도 이 글꼴로 만든 것이라 같은 라이선스를 따릅니다.
