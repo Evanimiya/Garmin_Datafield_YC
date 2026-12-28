@@ -1,0 +1,20 @@
+# 서명 키: 절대 올리지 않는다
+key/
+*.der
+*.pem
+
+# 빌드 결과
+bin/
+*.zip
+
+# 코스 데이터: 집 위치가 드러날 수 있다
+courses/
+resources/courses/
+*.gpx
+*.GPX
+
+# 기타
+.DS_Store
+__pycache__/
+*.pyc
+.venv/

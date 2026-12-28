@@ -1,0 +1,13 @@
+<fonts>
+  <font id="Speed" filename="Speed.fnt" antialias="true"/>
+  <font id="Big" filename="Big.fnt" antialias="true"/>
+  <font id="Side" filename="Side.fnt" antialias="true"/>
+  <font id="SideS" filename="SideS.fnt" antialias="true"/>
+  <font id="Box" filename="Box.fnt" antialias="true"/>
+  <font id="BoxS" filename="BoxS.fnt" antialias="true"/>
+  <font id="Avg" filename="Avg.fnt" antialias="true"/>
+  <font id="AvgS" filename="AvgS.fnt" antialias="true"/>
+  <font id="Stat" filename="Stat.fnt" antialias="true"/>
+  <font id="Label" filename="Label.fnt" antialias="true"/>
+  <font id="Tiny" filename="Tiny.fnt" antialias="true"/>
+</fonts>

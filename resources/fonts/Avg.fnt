@@ -1,0 +1,19 @@
+info face="Avg" size=17 bold=0 italic=0 unicode=1
+common lineHeight=21 base=16 scaleW=256 scaleH=19 pages=1 packed=0
+page id=0 file="Avg.png"
+chars count=15
+char id=32 x=102 y=1 width=3 height=1 xoffset=0 yoffset=16 xadvance=3 page=0 chnl=15
+char id=45 x=95 y=1 width=6 height=6 xoffset=0 yoffset=10 xadvance=6 page=0 chnl=15
+char id=46 x=90 y=1 width=4 height=3 xoffset=0 yoffset=13 xadvance=4 page=0 chnl=15
+char id=48 x=1 y=1 width=9 height=12 xoffset=0 yoffset=4 xadvance=9 page=0 chnl=15
+char id=49 x=11 y=1 width=5 height=12 xoffset=0 yoffset=4 xadvance=5 page=0 chnl=15
+char id=50 x=17 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=8 page=0 chnl=15
+char id=51 x=26 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=8 page=0 chnl=15
+char id=52 x=35 y=1 width=9 height=12 xoffset=0 yoffset=4 xadvance=9 page=0 chnl=15
+char id=53 x=45 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=8 page=0 chnl=15
+char id=54 x=54 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=8 page=0 chnl=15
+char id=55 x=63 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=7 page=0 chnl=15
+char id=56 x=72 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=8 page=0 chnl=15
+char id=57 x=81 y=1 width=8 height=12 xoffset=0 yoffset=4 xadvance=8 page=0 chnl=15
+char id=44512 x=123 y=1 width=16 height=16 xoffset=0 yoffset=2 xadvance=16 page=0 chnl=15
+char id=54217 x=106 y=1 width=16 height=17 xoffset=0 yoffset=1 xadvance=16 page=0 chnl=15
