@@ -198,11 +198,12 @@ class CockpitView extends WatchUi.DataField {
     // ---- 3초 파워 / 케이던스 ----
 
     function drawPower() {
+        // 세 자리 파워(가장 넓은 444)도 왼쪽이 잘리지 않는 위치
         var p = _m.power3;
-        text(60, 154, p != null && p >= 1000 ? FontBase.SIDES : FontBase.BIG, num(p),
+        text(68, 154, p != null && p >= 1000 ? FontBase.SIDES : FontBase.BIG, num(p),
              zoneColor(_pwColors, _m.powerLatch.zone), 2);
-        text(68, 136, FontBase.LABEL, "3초 파워", LABEL, 0);
-        text(68, 154, FontBase.AVGS, "평균 " + num(_m.avgPower), WHITE, 0);
+        text(73, 136, FontBase.LABEL, "3초 파워", LABEL, 0);
+        text(73, 154, FontBase.AVGS, "평균 " + num(_m.avgPower), WHITE, 0);
 
         text(183, 154, FontBase.BIG, num(_m.cadence), zoneColor(_cdColors, _m.cadLatch.zone), 2);
         text(192, 136, FontBase.LABEL, "케이던스", LABEL, 0);

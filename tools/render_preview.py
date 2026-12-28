@@ -105,9 +105,9 @@ class Screen:
 
     def power(self):
         c, r = self.c, self.r
-        self.text(60, 154, BIG, str(r["p3"]), self.pw[r["p_zone"]], 2)
-        self.text(68, 136, LABEL, "3초 파워", c["LABEL"])
-        self.text(68, 154, AVGS, f"평균 {r['avg_p']}", c["WHITE"])
+        self.text(68, 154, BIG, str(r["p3"]), self.pw[r["p_zone"]], 2)
+        self.text(73, 136, LABEL, "3초 파워", c["LABEL"])
+        self.text(73, 154, AVGS, f"평균 {r['avg_p']}", c["WHITE"])
         self.text(183, 154, BIG, str(r["cad"]), self.cd[r["cad"] // 10 - 4], 2)
         self.text(192, 136, LABEL, "케이던스", c["LABEL"])
         self.text(192, 154, AVGS, f"평균 {r['avg_cad']}", c["WHITE"])
