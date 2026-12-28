@@ -6,7 +6,7 @@
 
 ## 설치
 
-**[최신 설치 파일 내려받기 (Cockpit540.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit540.prg)** (v1.0.1)
+**[최신 설치 파일 내려받기 (Cockpit540.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit540.prg)** (v1.0.2)
 
 1. 위 링크에서 파일을 내려받습니다.
 2. 540 을 USB 로 컴퓨터에 연결합니다. 맥에서는 OpenMTP 같은 MTP 전송 앱이 필요합니다.
