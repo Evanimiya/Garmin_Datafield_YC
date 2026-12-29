@@ -1,20 +1,23 @@
 # Cockpit 540
 
-가민 Edge 540 전용 전체 화면 데이터필드.
+가민 Edge 540 용 전체 화면 데이터필드. 화면 크기가 같은 Edge 840 용 설치 파일도 함께 제공합니다.
 
 이어서 작업할 때는 `NOTES.md` 를 먼저 봅니다.
 
 ## 설치
 
-**[최신 설치 파일 내려받기 (Cockpit540.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit540.prg)** (v1.0.2)
+- **[Edge 540 용 내려받기 (Cockpit540.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit540.prg)** (v1.0.2)
+- **[Edge 840 용 내려받기 (Cockpit840.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit840.prg)** (v1.0.2)
 
-1. 위 링크에서 파일을 내려받습니다.
-2. 540 을 USB 로 컴퓨터에 연결합니다. 맥에서는 OpenMTP 같은 MTP 전송 앱이 필요합니다.
-3. 파일을 540 의 `GARMIN/APPS` 폴더에 복사합니다.
-4. 케이블을 뽑고 540 을 재부팅합니다.
-5. 540 에서: 활동 프로파일 > 데이터 화면 > 새로 추가 > **1필드** 레이아웃 > Connect IQ > Cockpit 540
+> **Edge 840 사용자께:** 840 은 테스트해 보지 않았지만 540 과 동일합니다. 이슈가 있는 경우 [Issues](https://github.com/Evanimiya/Garmin_Datafield_YC/issues) 에 알려주세요.
 
-- Edge 540 전용입니다. 다른 기종은 지원하지 않습니다.
+1. 위 링크에서 자기 기기에 맞는 파일을 내려받습니다.
+2. 기기를 USB 로 컴퓨터에 연결합니다. 맥에서는 OpenMTP 같은 MTP 전송 앱이 필요합니다.
+3. 파일을 기기의 `GARMIN/APPS` 폴더에 복사합니다.
+4. 케이블을 뽑고 기기를 재부팅합니다.
+5. 기기에서: 활동 프로파일 > 데이터 화면 > 새로 추가 > **1필드** 레이아웃 > Connect IQ > Cockpit 540 (840 에서도 이 이름으로 나옵니다)
+
+- Edge 540 과 840 용입니다. 다른 기종은 지원하지 않습니다.
 - 개인이 만든 비공식 앱이며 Garmin 과 관계가 없습니다.
 - FTP 와 심박존은 각자의 가민 프로필 값을 씁니다.
 - 업힐 번호, 다음 업힐, 잔여 상승은 자기 코스 GPX 로 직접 빌드해야 나옵니다 (아래 "직접 빌드하기").
@@ -37,22 +40,30 @@
 
 1. Java 설치: https://adoptium.net
 2. Garmin Connect IQ SDK Manager 설치 후 로그인: https://developer.garmin.com/connect-iq/sdk/
-3. SDK Manager 에서 최신 SDK 와 기기 **Edge 540** 을 내려받기
+3. SDK Manager 에서 최신 SDK 와 기기 **Edge 540**, **Edge 840** 을 내려받기 (한 기종만 빌드하면 그 기종만)
 4. 터미널에서 `pip3 install pillow fonttools` (코스 변환에 필요)
 
 ## 2. 시뮬레이터로 보기
 
     cd Cockpit540
-    ./build.sh sim
+    ./build.sh sim        # 540
+    ./build.sh sim 840    # 840
 
 서명용 키는 `key` 폴더에 있습니다. 이 키는 공유하지 마세요.
 시뮬레이터 메뉴의 Simulation > Activity Data 에서 가상 데이터나 FIT 파일을 재생할 수 있습니다.
 
-## 3. 540 에 설치
+## 3. 기기에 설치
 
-    ./build.sh
+    ./build.sh        # 540 용과 840 용 모두
+    ./build.sh 540    # 540 용만
+    ./build.sh 840    # 840 용만
 
-만들어진 `bin/Cockpit540.prg` 를 USB 로 연결한 540 의 `GARMIN/APPS` 폴더에 복사하고 분리합니다.
+| 기기 | 설치 파일 |
+|---|---|
+| Edge 540 | `bin/Cockpit540.prg` |
+| Edge 840 (실기기 미확인) | `bin/Cockpit840.prg` |
+
+기기에 맞는 파일을 USB 로 연결한 기기의 `GARMIN/APPS` 폴더에 복사하고 분리합니다. 840 에서도 앱 이름은 "Cockpit 540" 으로 나옵니다.
 맥에서 540 이 보이지 않으면 OpenMTP 같은 MTP 전송 앱을 씁니다.
 
 540 에서: 활동 프로파일 > 데이터 화면 > 새로 추가 > **1필드** 레이아웃 > Connect IQ > Cockpit 540
