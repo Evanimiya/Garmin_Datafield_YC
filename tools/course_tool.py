@@ -18,6 +18,12 @@ SMOOTH = 3           # 앞뒤 몇 칸을 평균할지 (3 = 약 350 m 창)
 MIN_LEN = 500        # 업힐 최소 길이 m
 MIN_GRADE = 3.0      # 업힐 최소 평균 경사 %
 MIN_SCORE = 1500     # 길이(m) x 평균경사(%)
+DROP = 0.12          # 오른 높이의 이 비율까지 내려가는 것은 같은 업힐로 본다
+JOIN_GAP = 2000      # 두 업힐 사이가 이 거리(m) 이하이면 하나로 이을 수 있다
+AID_DROP = 0.20      # 사이에 보급소 웨이포인트가 있을 때의 비율
+AID_GAP = 3000       # 사이에 보급소 웨이포인트가 있을 때의 거리 m
+AID_NEAR = 300       # 보급소가 경로에서 이 거리(m) 안에 있어야 한다
+AID = re.compile(r"보급|급수|휴게소|편의점|매점|\bCP ?\d*\b|check ?point|\baid\b|\bfeed|\bwater\b|\bfood\b|rest (area|stop)", re.I)
 STEP = 500           # 코스 표본 간격 m
 MAX_NAME = 5
 
@@ -47,6 +53,18 @@ def read_gpx(path):
     for la, lo, el in pts:
         last = last if el is None else el
         out.append((la, lo, last))
+    return out
+
+
+def read_aid(path):
+    """GPX 웨이포인트 가운데 보급소로 보이는 것의 [(위도, 경도)]"""
+    tag = lambda e: e.tag.rsplit("}", 1)[-1]
+    out = []
+    for e in ET.parse(path).getroot().iter():
+        if tag(e) == "wpt":
+            text = " ".join(c.text for c in e if tag(c) in ("name", "desc", "cmt", "sym", "type") and c.text)
+            if AID.search(text):
+                out.append((float(e.get("lat")), float(e.get("lon"))))
     return out
 
 
@@ -84,7 +102,7 @@ def find_climbs(el):
             if el[j] > el[top]:
                 top = j
             drop = el[top] - el[j]
-            if drop > max(15, 0.12 * (el[top] - el[lo])) or (j - top) * GRID > 1200:
+            if drop > max(15, DROP * (el[top] - el[lo])) or (j - top) * GRID > 1200:
                 break
             if el[j] < el[lo]:
                 break
@@ -101,6 +119,32 @@ def find_climbs(el):
         if length >= MIN_LEN and grade >= MIN_GRADE and length * grade >= MIN_SCORE:
             res.append((s, e))
         i = max(top, i + 1)
+    return res
+
+
+def join_climbs(el, climbs, has_aid=lambda a, b: False):
+    """보급소에 들르는 길이나 짧은 내리막, 평지 때문에 나뉜 업힐을 하나로 잇는다.
+
+    find_climbs 는 그 지점까지 오른 높이만 보고 끊으므로, 여기서 앞뒤를 합친 높이로 다시 판단한다.
+    has_aid(시작칸, 끝칸): 그 사이에 보급소가 있는지
+    """
+    res = list(climbs)
+    k = 0
+    while k < len(res) - 1:
+        (s1, e1), (s2, e2) = res[k], res[k + 1]
+        aid = has_aid(e1, s2)
+        gap = (s2 - e1) * GRID
+        drop = el[e1] - min(el[e1:s2 + 1])
+        gain = el[e2] - el[s1]
+        if (el[e2] > el[e1]                                     # 뒤쪽이 더 높이 올라간다
+                and gap <= (AID_GAP if aid else JOIN_GAP)
+                and gap <= min(e1 - s1, e2 - s2) * GRID         # 짧은 언덕을 먼 업힐에 붙이지 않는다
+                and drop <= max(15, (AID_DROP if aid else DROP) * gain)
+                and gain / ((e2 - s1) * GRID) * 100 >= MIN_GRADE):
+            res[k:k + 2] = [(s1, e2)]
+            k = max(0, k - 1)
+        else:
+            k += 1
     return res
 
 
@@ -136,7 +180,12 @@ def process(path, offline):
     at, total = sampler(read_gpx(path))
     n = int(total // GRID) + 1
     el = smooth([at(i * GRID)[2] for i in range(n)], SMOOTH)
-    climbs = find_climbs(el)
+    aid = read_aid(path)
+
+    def has_aid(a, b):
+        return any(dist(at(i * GRID), w) <= AID_NEAR for i in range(a, b + 1) for w in aid)
+
+    climbs = join_climbs(el, find_climbs(el), has_aid)
     tops = [at(e * GRID)[:2] for _, e in climbs]
 
     sheet = path.with_suffix(".csv")
@@ -150,6 +199,11 @@ def process(path, offline):
             hit = min(saved, key=lambda r: abs(r[1] - e * GRID / 1000))
             if abs(hit[1] - e * GRID / 1000) < 0.5:
                 names[k] = hit[2]
+            if not names[k]:
+                # 전에 나뉘어 저장된 업힐이 하나로 이어졌으면 그 안에서 가장 긴 구간의 이름을 쓴다
+                inside = [r for r in saved if r[2] and r[0] >= s * GRID / 1000 - 0.5 and r[1] <= e * GRID / 1000 + 0.5]
+                if inside:
+                    names[k] = max(inside, key=lambda r: r[1] - r[0])[2]
     elif climbs and not offline:
         try:
             names = osm_names(tops)
