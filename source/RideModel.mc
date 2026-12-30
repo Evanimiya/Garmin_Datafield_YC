@@ -1,6 +1,7 @@
 import Toybox.Activity;
 import Toybox.AntPlus;
 import Toybox.Application;
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
@@ -99,6 +100,7 @@ class RideModel {
     var slotsCourse;
     var slotsFree;
     var light;
+    var fieldBg;
     var _theme;
     var _themeAt;
 
@@ -131,6 +133,7 @@ class RideModel {
         _weatherAt = null;
         _radarAt = null;
         _radar = null;
+        fieldBg = null;
         _startTime = null;
         _restored = false;
         grade = null;
@@ -207,7 +210,8 @@ class RideModel {
             ftpFromGarmin = ftp != null && ftp > 0;
         }
         if (!ftpFromGarmin) {
-            ftp = DEFAULT_FTP;
+            // 프로필 FTP 를 읽을 수 없는 기종(530, 830)은 설정 메뉴에서 넣은 값을 쓴다
+            ftp = Settings.needsFtp() ? Settings.loadFtp() : DEFAULT_FTP;
         }
         if (UserProfile has :getHeartRateZones2) {
             hrZones = UserProfile.getHeartRateZones2(Activity.SPORT_CYCLING);
@@ -315,7 +319,13 @@ class RideModel {
         }
         if (_themeAt != null && now - _themeAt < 5000) { return; }
         _themeAt = now;
-        light = !System.getDeviceSettings().isNightModeEnabled;
+        var ds = System.getDeviceSettings();
+        if (ds has :isNightModeEnabled) {
+            light = !ds.isNightModeEnabled;
+        } else {
+            // 530, 830: 데이터필드 배경색으로 낮/밤을 안다. 아직 모르면 밝게
+            light = fieldBg != Graphics.COLOR_BLACK;
+        }
     }
 
     function accumulate(w, dt) {

@@ -1,17 +1,23 @@
 #!/bin/bash
-# 사용법:  ./build.sh            540용과 840용을 모두 빌드
-#          ./build.sh 540        한 기종만 빌드 (540 또는 840)
+# 사용법:  ./build.sh            540용과 840용을 빌드. 530, 830 은 기기 파일이 있을 때만 함께 빌드
+#          ./build.sh 540        한 기종만 빌드 (530, 540, 830, 840)
 #          ./build.sh sim        540용을 빌드한 뒤 시뮬레이터 실행
 #          ./build.sh sim 840    840용을 빌드한 뒤 시뮬레이터 실행
 set -e
 cd "$(dirname "$0")"
 SIM=0
 if [ "$1" = "sim" ]; then SIM=1; shift; set -- "${1:-540}"; fi
-[ $# -eq 0 ] && set -- 540 840
+DEV="$HOME/Library/Application Support/Garmin/ConnectIQ/Devices"
+if [ $# -eq 0 ]; then
+  set -- 540 840
+  for M in 530 830; do
+    if [ -d "$DEV/edge$M" ]; then set -- "$@" "$M"; else echo "edge$M 기기 파일이 없어 건너뜁니다"; fi
+  done
+fi
 for M in "$@"; do
   case "$M" in
-    540|840) ;;
-    *) echo "지원하지 않는 기종입니다: $M (540 또는 840)"; exit 1 ;;
+    530|540|830|840) ;;
+    *) echo "지원하지 않는 기종입니다: $M (530, 540, 830, 840)"; exit 1 ;;
   esac
 done
 CFG="$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg"

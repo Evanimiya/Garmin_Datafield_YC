@@ -26,6 +26,12 @@ class CockpitApp extends Application.AppBase {
         }
     }
 
+    function ftpChanged() {
+        if (model != null) {
+            model.loadProfile();
+        }
+    }
+
     function slotsChanged() {
         if (model != null) {
             model.loadSlots();

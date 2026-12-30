@@ -1,5 +1,6 @@
 import Toybox.Application;
 import Toybox.Lang;
+import Toybox.UserProfile;
 import Toybox.WatchUi;
 
 module Settings {
@@ -34,6 +35,39 @@ module Settings {
         Application.getApp().slotsChanged();
     }
 
+    // ---- FTP: 프로필 FTP 를 읽을 수 없는 기종에서만 메뉴에 나온다 ----
+
+    function needsFtp() {
+        return !(UserProfile has :getFunctionalThresholdPower);
+    }
+
+    function loadFtp() {
+        var v = Application.Storage.getValue("ftp");
+        return v == null ? 250 : v;
+    }
+
+    function addFtp(d) {
+        var v = loadFtp() + d;
+        if (v < 50) { v = 50; }
+        if (v > 600) { v = 600; }
+        Application.Storage.setValue("ftp", v);
+        Application.getApp().ftpChanged();
+    }
+
+    function ftpText() {
+        return loadFtp().toString() + " W";
+    }
+
+    function buildFtp() {
+        var menu = new WatchUi.Menu2({:title => "FTP " + ftpText()});
+        var steps = [10, 1, -1, -10];
+        for (var i = 0; i < 4; i++) {
+            var d = steps[i];
+            menu.addItem(new WatchUi.MenuItem((d > 0 ? "+" : "") + d.toString() + " W", null, d, {}));
+        }
+        return menu;
+    }
+
     function text(id) {
         return WatchUi.loadResource(id);
     }
@@ -50,6 +84,9 @@ module Settings {
     function buildMain() {
         var menu = new WatchUi.Menu2({:title => Rez.Strings.AppName});
         menu.addItem(new WatchUi.MenuItem(text(Rez.Strings.theme), themeText(), :theme, {}));
+        if (needsFtp()) {
+            menu.addItem(new WatchUi.MenuItem("FTP", ftpText(), :ftp, {}));
+        }
         menu.addItem(new WatchUi.MenuItem(text(Rez.Strings.courseScreen), null, :course, {}));
         menu.addItem(new WatchUi.MenuItem(text(Rez.Strings.freeScreen), null, :free, {}));
         menu.addItem(new WatchUi.MenuItem(text(Rez.Strings.restore), null, :restore, {}));
@@ -90,6 +127,11 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.requestUpdate();
             return;
         }
+        if (id == :ftp) {
+            var ftpMenu = Settings.buildFtp();
+            WatchUi.pushView(ftpMenu, new FtpMenuDelegate(ftpMenu, item), WatchUi.SLIDE_LEFT);
+            return;
+        }
         if (id == :restore) {
             Settings.store(true, Metric.defaultCourse());
             Settings.store(false, Metric.defaultFree());
@@ -100,6 +142,25 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
         var course = id == :course;
         var menu = Settings.buildSlots(course);
         WatchUi.pushView(menu, new SlotMenuDelegate(course), WatchUi.SLIDE_LEFT);
+    }
+}
+
+class FtpMenuDelegate extends WatchUi.Menu2InputDelegate {
+    var _menu;
+    var _item;
+
+    function initialize(menu, item) {
+        Menu2InputDelegate.initialize();
+        _menu = menu;
+        _item = item;
+    }
+
+    // 누를 때마다 바로 저장한다. 뒤로 가기는 기본 동작
+    function onSelect(item) {
+        Settings.addFtp(item.getId());
+        _menu.setTitle("FTP " + Settings.ftpText());
+        _item.setSubLabel(Settings.ftpText());
+        WatchUi.requestUpdate();
     }
 }
 

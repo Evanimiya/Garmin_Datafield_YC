@@ -99,6 +99,7 @@ class CockpitView extends WatchUi.DataField {
     }
 
     function compute(info) {
+        _m.fieldBg = getBackgroundColor();
         _m.compute(info);
     }
 
