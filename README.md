@@ -6,10 +6,12 @@
 
 ## 설치
 
-- **[Edge 540 용 내려받기 (Cockpit540.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit540.prg)** (v1.0.2)
-- **[Edge 840 용 내려받기 (Cockpit840.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit840.prg)** (v1.0.2)
-- **[Edge 530 용 내려받기 (Cockpit530.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit530.prg)** (v1.0.2)
-- **[Edge 830 용 내려받기 (Cockpit830.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit830.prg)** (v1.0.2)
+- **[Edge 540 용 내려받기 (Cockpit540.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit540.prg)** (v1.1.0)
+- **[Edge 840 용 내려받기 (Cockpit840.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit840.prg)** (v1.1.0)
+- **[Edge 530 용 내려받기 (Cockpit530.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit530.prg)** (v1.1.0)
+- **[Edge 830 용 내려받기 (Cockpit830.prg)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/main/download/Cockpit830.prg)** (v1.1.0)
+
+> **v1.1.0 안내:** 업힐 이름과 정상까지 거리, 다음 보급소·CP 이름과 거리 표시를 넣은 버전입니다. 시뮬레이터에서만 확인했고 **540 을 포함한 모든 기종의 실기기에서 아직 확인하지 않았습니다.** 문제가 있으면 540 에 설치해 쓰던 [이전 버전 v1.0.2 (540 용)](https://github.com/Evanimiya/Garmin_Datafield_YC/raw/v1.0.2/download/Cockpit540.prg) 로 되돌릴 수 있습니다.
 
 > **Edge 840 사용자께:** 840 은 테스트해 보지 않았지만 540 과 동일합니다. 이슈가 있는 경우 [Issues](https://github.com/Evanimiya/Garmin_Datafield_YC/issues) 에 알려주세요.
 
@@ -27,7 +29,7 @@
 - Edge 530, 540, 830, 840 용입니다. 다른 기종은 지원하지 않습니다.
 - 개인이 만든 비공식 앱이며 Garmin 과 관계가 없습니다.
 - FTP 와 심박존은 각자의 가민 프로필 값을 씁니다. 530 과 830 의 FTP 는 설정 메뉴에서 넣은 값입니다.
-- 업힐 이름과 정상까지 거리는 [업힐 네이머](https://evanimiya.github.io/climb_namer/)에서 저장한 코스를 넣으면 나옵니다 (아래 "코스 업힐 넣기"). `download/` 의 설치 파일에는 아직 들어 있지 않고, 직접 빌드하면 쓸 수 있습니다.
+- 업힐 이름과 정상까지 거리는 [업힐 네이머](https://evanimiya.github.io/climb_namer/)에서 저장한 코스를 넣으면 나옵니다 (아래 "코스 업힐 넣기"). v1.1.0 부터 됩니다. 전에 저장한 코스는 업힐 네이머에서 다시 저장해야 다음 보급소가 빠짐없이 나옵니다.
 - 자동 업데이트가 없습니다. 새 버전이 나오면 파일을 다시 복사합니다.
 
 ## 화면
