@@ -18,8 +18,8 @@ FONTS = [
     ("BIG", "Big", SEMI700, 41, NUM),
     ("SIDE", "Side", SEMI700, 32, NUM),
     ("SIDES", "SideS", SEMI700, 26, NUM),
-    ("BOX", "Box", COND, 23.5, NUM + ":/"),
-    ("BOXS", "BoxS", COND, 18.5, NUM + ":/"),
+    ("BOX", "Box", COND, 23.5, NUM + ":/%"),
+    ("BOXS", "BoxS", COND, 18.5, NUM + ":/%"),
     ("AVG", "Avg", SEMI600, 17, NUM + " 평균"),
     ("AVGS", "AvgS", SEMI600, 14, NUM + " 평균"),
     ("STAT", "Stat", SEMI600, 15, NUM + ":%°CGV "),
@@ -36,7 +36,8 @@ def used_hangul(names):
 
 def build(names=()):
     OUT.mkdir(parents=True, exist_ok=True)
-    extra = used_hangul(names)
+    # 코스 기점의 고개 이름에 자주 나오는 글자도 넣는다
+    extra = used_hangul([*names, (Path(__file__).resolve().parent / "names.txt").read_text("utf-8")])
     kr_cmap = TTFont(SRC / "NotoSansKR-Medium.otf").getBestCmap()
     xml, consts, bases = [], [], []
     for idx, (const, name, latin, size, chars) in enumerate(FONTS):
@@ -87,7 +88,7 @@ def build(names=()):
     (OUT / "fonts.xml").write_text("<fonts>\n" + "\n".join(xml) + "\n</fonts>\n", "utf-8")
     (ROOT / "source" / "FontBase.mc").write_text(
         "import Toybox.Lang;\n\n// tools/make_fonts.py 가 자동으로 다시 쓰는 파일\nmodule FontBase {\n"
-        + "\n".join(consts) + f"\n    const BASE = [{', '.join(bases)}];\n}}\n", "utf-8")
+        + "\n".join(consts) + f"\n    const BASE = [{', '.join(bases)}];\n    const KO = \"{extra}\";\n}}\n", "utf-8")
 
 
 if __name__ == "__main__":

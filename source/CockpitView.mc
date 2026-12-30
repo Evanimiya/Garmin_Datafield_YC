@@ -297,24 +297,37 @@ class CockpitView extends WatchUi.DataField {
             cellColor(x, y, "ETA", eta(), LABEL, vc);
         } else if (id == Metric.CLIMB) {
             if (c.data == null) {
-                cell(x, y, "업힐", "--");
+                drawPointClimb(x, y, vc);
             } else {
                 var named = c.climbName != null && c.climbName.length() > 0;
                 cellColor(x, y, named ? c.climbName : "업힐",
                           c.climbNo.toString() + "/" + c.climbCount.toString(), named ? YELLOW : LABEL, vc);
             }
         } else if (id == Metric.CLIMB_NEXT) {
-            cellColor(x, y, c.onClimb ? "정상 km" : "다음 km", km(c.climbDist), LABEL, vc);
+            var pt = c.data == null;
+            cellColor(x, y, (pt ? _m.points.onClimb() : c.onClimb) ? "정상 km" : "다음 km",
+                      km(pt ? _m.points.dist : c.climbDist), LABEL, vc);
         } else if (id == Metric.TOP_GAIN) {
-            cellColor(x, y, "정상 m", num(c.climbGain), LABEL, vc);
+            cellColor(x, y, "정상 m", num(c.data == null ? _m.points.gain : c.climbGain), LABEL, vc);
         } else if (id == Metric.ASCENT) {
             cell(x, y, _m.courseMode ? "누적 m" : "상승 m", num(_m.ascent));
         } else if (id == Metric.ASCENT_LEFT) {
-            cellColor(x, y, "잔여 m", num(c.ascentLeft), LABEL, vc);
+            if (c.data == null && _m.points.onClimb()) {
+                cellColor(x, y, "정상 m", num(_m.points.gain), LABEL, vc);
+            } else {
+                cellColor(x, y, "잔여 m", num(c.ascentLeft), LABEL, vc);
+            }
         } else if (id == Metric.WIND) {
             drawWind(x, y);
         } else if (id == Metric.TURN) {
-            drawTurn(x, y);
+            // 호출이 깊어지면 스택이 넘치므로 여기서 바로 나눈다
+            if (_m.offCourse) {
+                cellColor(x, y, "코스 이탈", "--", RED, DIM);
+            } else if (_m.courseMode && _m.turnDist != null && PointName.side(_m.turnName) != 0) {
+                drawTurn(x, y);
+            } else {
+                drawPoint(x, y);
+            }
         } else if (id == Metric.TIMER) {
             cell(x, y, "운동시간", hms(_m.timer));
         } else if (id == Metric.KJ) {
@@ -349,6 +362,38 @@ class CockpitView extends WatchUi.DataField {
             cell(x, y, _m.sunIsSet ? "일몰까지" : "일출까지",
                  q == null ? "--" : (q / 3600).toString() + ":" + (q / 60 % 60).format("%02d"));
         }
+    }
+
+    // 코스 기점에서 읽은 업힐: 이름과 평균 경사
+    function drawPointClimb(x, y, vc) {
+        var p = _m.points.shown();
+        if (p == null) { cell(x, y, "업힐", "--"); return; }
+        var lc = _m.points.onClimb() ? YELLOW : LABEL;
+        cellColor(x, y, title(x, y, p[0], lc), p[5] == null ? "--" : p[5].toNumber().toString() + "%", lc, vc);
+    }
+
+    // 코스 파일에서 온 이름을 칸 제목에 맞게 줄인다.
+    // 글꼴에 없는 글자가 있으면 540 기본 글꼴로 바로 그리고 빈 제목을 돌려준다
+    function title(x, y, name, color) {
+        if (known(name)) { return fit(name); }
+        _dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        _dc.drawText(x + 1, y - 2, Graphics.FONT_XTINY, name.substring(0, 4), Graphics.TEXT_JUSTIFY_LEFT);
+        return "";
+    }
+
+    function known(s) {
+        var c = s.toCharArray();
+        for (var i = 0; i < c.size(); i++) {
+            if (c[i].toNumber() > 0x7F && FontBase.KO.find(c[i].toString()) == null) { return false; }
+        }
+        return true;
+    }
+
+    function fit(s) {
+        while (s.length() > 1 && _dc.getTextWidthInPixels(s, _fonts[FontBase.TINY]) > 55) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s;
     }
 
     // ---- 풍향: 위쪽이 진행 방향, 빨간 점이 북쪽, 화살표는 바람이 가는 쪽 ----
@@ -395,29 +440,10 @@ class CockpitView extends WatchUi.DataField {
 
     // ---- 다음 기점 ----
 
-    function turnSide() {
-        var n = _m.turnName;
-        if (n == null) { return 0; }
-        var s = n.toLower();
-        if (s.find("좌회전") != null || s.find("왼쪽") != null || s.find("left") != null) { return -1; }
-        if (s.find("우회전") != null || s.find("오른쪽") != null || s.find("right") != null) { return 1; }
-        return 0;
-    }
-
     function drawTurn(x, y) {
-        if (_m.offCourse) {
-            cellColor(x, y, "코스 이탈", "--", RED, DIM);
-            return;
-        }
         var d = _m.turnDist;
-        var side = turnSide();
-        var label = "기점";
-        if (side < 0) { label = "좌회전"; }
-        if (side > 0) { label = "우회전"; }
-        if (d == null || !_m.courseMode) {
-            cell(x, y, "기점", "--");
-            return;
-        }
+        var side = PointName.side(_m.turnName);
+        var label = side < 0 ? "좌회전" : "우회전";
         if (d >= 1000) {
             cell(x, y, label + " km", dec1(d / 1000.0));
         } else {
@@ -425,14 +451,30 @@ class CockpitView extends WatchUi.DataField {
             if (r >= 1000) { r = 990; }
             cell(x, y, label + " m", r.toString());
         }
-        if (side != 0) {
-            var cx = x + 47;
-            _dc.setColor(GREEN, Graphics.COLOR_TRANSPARENT);
-            _dc.setPenWidth(3);
-            _dc.drawLine(cx - 4 * side, y + 31, cx - 4 * side, y + 22);
-            _dc.drawLine(cx - 4 * side, y + 22, cx + 3 * side, y + 22);
-            _dc.setPenWidth(1);
-            _dc.fillPolygon([[cx + 2 * side, y + 17], [cx + 7 * side, y + 22], [cx + 2 * side, y + 27]]);
-        }
+        var cx = x + 47;
+        _dc.setColor(GREEN, Graphics.COLOR_TRANSPARENT);
+        _dc.setPenWidth(3);
+        _dc.drawLine(cx - 4 * side, y + 31, cx - 4 * side, y + 22);
+        _dc.drawLine(cx - 4 * side, y + 22, cx + 3 * side, y + 22);
+        _dc.setPenWidth(1);
+        _dc.fillPolygon([[cx + 2 * side, y + 17], [cx + 7 * side, y + 22], [cx + 2 * side, y + 27]]);
+    }
+
+    // 정상이 아닌 다음 기점의 이름과 남은 km
+    function drawPoint(x, y) {
+        var p = _m.nextPoint;
+        var d = _m.courseMode ? p.dist : null;
+        // 이름 없는 기점은 거리만 보여준다
+        if (d == null && _m.courseMode && _m.turnName == null) { d = _m.turnDist; }
+        if (d == null) { cell(x, y, "기점 km", "--"); return; }
+        var v = km(d);
+        var name = p.dist == null ? "기점" : title(x, y, p.label, LABEL);
+        cellColor(x, y, name, "", LABEL, WHITE);
+        // 두 자리 km 는 2px 왼쪽에서 시작해 단위까지 넣고, 100 km 이상은 단위를 뺀다
+        var w = _dc.getTextWidthInPixels(v, _fonts[FontBase.BOX]);
+        var all = w + 1 + _dc.getTextWidthInPixels("km", _fonts[FontBase.TINY]);
+        var vx = all > 50 && all <= 53 ? x + 3 : x + 5;
+        text(vx, y + 31, FontBase.BOX, v, WHITE, 0);
+        if (all <= 53) { text(vx + w + 1, y + 31, FontBase.TINY, "km", LABEL, 0); }
     }
 }

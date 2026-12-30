@@ -73,6 +73,8 @@ class RideModel {
 
     // 코스
     var course;
+    var points;
+    var nextPoint;
     var courseMode;
     var offCourse;
     var left;
@@ -112,6 +114,8 @@ class RideModel {
         powerColor = -1;
         cadColor = -1;
         course = new Course();
+        points = new PointClimb();
+        nextPoint = new PointNext();
         hr = null;
         speed = null;
         power3 = null;
@@ -494,6 +498,11 @@ class RideModel {
             offCourse = false;
             _nullSince = null;
             _zeroSince = null;
+            nextPoint.update(d, turnName, turnDist);
+            // "3보급소 유명산 정상" 같은 보급소 이름을 업힐로 읽지 않게 한다
+            var cn = turnName == null ? null : PointName.base(turnName);
+            if (cn != null && !PointName.isStart(cn) && PointName.service(cn) != null) { cn = null; }
+            points.update(d, cn, turnDist, info.elevationAtNextPoint, info.altitude);
             if (course.data != null) {
                 course.update(d);
             } else if (info.currentLocation != null && (_matchAt == null || now - _matchAt >= 15000)) {
@@ -532,6 +541,8 @@ class RideModel {
         _zeroSince = null;
         _matchAt = null;
         course.clear();
+        points.drop();
+        nextPoint.drop();
     }
 
     function totalDistance() {
@@ -680,5 +691,7 @@ class RideModel {
         _restored = false;
         vam = null;
         Application.Storage.deleteValue("ride");
+        points.drop();
+        nextPoint.drop();
     }
 }

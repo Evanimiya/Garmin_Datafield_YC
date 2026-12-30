@@ -132,9 +132,14 @@ class Screen:
             extra = cell[2] if len(cell) > 2 else None
             self.text(x + (1 if self.width(label, TINY) > 51 else 5), y + 11, TINY, label,
                       self.c["YELLOW" if extra == "climb" else "LABEL"])
-            self.text(x + 5, y + 31, BOXS if self.width(value, BOX) > 51 else BOX, value, self.c["WHITE"])
+            total = self.width(value, BOX) + 1 + self.width("km", TINY)
+            vx = x + 3 if extra == "km" and 50 < total <= 53 else x + 5
+            self.text(vx, y + 31, BOXS if self.width(value, BOX) > 51 else BOX, value, self.c["WHITE"])
             if extra == "wind":
                 self.wind(x + 45, y + 22)
+            elif extra == "km":
+                if total <= 53:
+                    self.text(vx + self.width(value, BOX) + 1, y + 31, TINY, "km", self.c["LABEL"])
             elif extra == "right":
                 self.turn_right(x + 47, y)
 
@@ -162,7 +167,7 @@ COURSE = dict(
     p_min=[10, 27, 6, 27, 5, 0, 0], cad_min=[0, 0, 22, 13, 21, 9, 0],
     cells=[("전체 km", "95.7"), ("주행 km", "35.5"), ("잔여 km", "60.2"), ("ETA", "11:08"),
            ("구룡령", "3/7", "climb"), ("정상 km", "2.9"), ("누적 m", "432"), ("잔여 m", "841"),
-           ("북서풍", "3.2", "wind"), ("우회전 m", "420", "right"), ("운동시간", "1:16:55"), ("소모 kJ", "845")])
+           ("북서풍", "3.2", "wind"), ("3보급소", "8.4", "km"), ("운동시간", "1:16:55"), ("소모 kJ", "845")])
 FREE = dict(
     clock="16:20", temp=8, g=68, v=60, hr=134, hr_zone=2, avg_hr=138, speed=31.4, avg_speed=27.0, grade=0.4,
     p3=175, p_zone=1, avg_p=176, cad=86, avg_cad=82, heading=0, wind_from=315,
